@@ -62,6 +62,14 @@
     <string name="system">Sistem</string>
     <string name="light">Açık</string>
     <string name="dark">Koyu</string>
+    <string name="black">AMOLED siyah</string>
+    <string name="accent">Vurgu rengi</string>
+    <string name="accent_hint">Bir renk seçince Sistem renkleri kapanır.</string>
+    <string name="violet">Mor</string>
+    <string name="blue">Mavi</string>
+    <string name="green">Yeşil</string>
+    <string name="orange">Turuncu</string>
+    <string name="pink">Pembe</string>
     <string name="scale">Arayüz ölçeği</string>
     <string name="about">VixaRecord hakkında</string>
     <string name="origin">Ekran ve ses kayıtlarınız cihazınızda kalır. VixaRecord internet izni istemez, reklam veya izleyici içermez.</string>

@@ -24,18 +24,20 @@ const val INK = 0xFF1B1828.toInt()
 
 class Palette(context: Context, look: Look) {
     val night = when (look.mode) {
-        Mode.DARK -> true
+        Mode.DARK, Mode.BLACK -> true
         Mode.LIGHT -> false
         Mode.SYSTEM -> (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
     }
-    val canvas = if (night) 0xFF100F15.toInt() else PAPER
-    val card = if (night) 0xFF211F2A.toInt() else Color.WHITE
+    private val black = look.mode == Mode.BLACK
+    val canvas = if (black) Color.BLACK else if (night) 0xFF100F15.toInt() else PAPER
+    val card = if (black) 0xFF141318.toInt() else if (night) 0xFF211F2A.toInt() else Color.WHITE
     val text = if (night) 0xFFFAF8FF.toInt() else INK
     val muted = if (night) 0xFFB8B4C8.toInt() else 0xFF696577.toInt()
     val line = if (night) 0xFF373441.toInt() else 0xFFEDEBF2.toInt()
     val accent = if (Build.VERSION.SDK_INT >= 31 && look.dynamic) {
         context.getColor(if (night) android.R.color.system_accent1_200 else android.R.color.system_accent1_700)
-    } else if (night) 0xFFC0A8FF.toInt() else 0xFF6741CC.toInt()
+    } else if (night) look.accent.night else look.accent.day
+    val onAccent = if (night) INK else Color.WHITE
     val tint = (accent and 0x00FFFFFF) or 0x1B000000
 }
 

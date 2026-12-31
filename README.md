@@ -37,7 +37,7 @@ Replay starts at a decodable keyframe. The buffer uses up to a quarter of the ap
 - **Editing.** Optional constant frame rate (CFR) uses the GPU to repeat still frames before hardware encoding. Software encoders use independent keyframes, which can increase file size. Both modes can cost more power. Select separate AAC tracks for device sound followed by microphone audio. Some players play only one. Choose a mix for immediate playback of both.
 - **Controls.** Enable the floating control in Settings and use the studio button to show it before capture. Drag and release it to snap to the nearest edge. It stays visible and remembers its position. Tap it for a menu with start, pause, resume, screenshot, stop and hide. Hold to stop a recording. In instant replay, tap to save another replay and hold for the menu. Screenshots go to Pictures/VixaRecord. To hide the start button without recording, drag it to ✕ or use the studio button again. The overlay requests Android screen capture protection. Some devices may mask the area. Choose single-app capture where available to exclude other windows.
 - **Storage.** The estimate uses video plus selected audio bitrates. Actual size depends on the scene and encoder. Choose a reserve of 500–10,000 MB. The recorder allows extra room for finishing the MP4. Other apps can still consume space.
-- **Library.** Sort, share and delete clips with confirmation. Choose English or Turkish, light, dark or system colors and interface scale.
+- **Library.** Sort, share and delete clips with confirmation. Choose English or Turkish, a light, dark, AMOLED black or system theme, an accent color and interface scale.
 
 ## Privacy
 

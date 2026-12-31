@@ -62,6 +62,14 @@
     <string name="system">System</string>
     <string name="light">Light</string>
     <string name="dark">Dark</string>
+    <string name="black">AMOLED black</string>
+    <string name="accent">Accent color</string>
+    <string name="accent_hint">Choosing a color turns off System colors.</string>
+    <string name="violet">Violet</string>
+    <string name="blue">Blue</string>
+    <string name="green">Green</string>
+    <string name="orange">Orange</string>
+    <string name="pink">Pink</string>
     <string name="scale">Interface scale</string>
     <string name="about">About VixaRecord</string>
     <string name="origin">Your screen and audio recordings stay on this device. VixaRecord has no internet permission, ads or trackers.</string>

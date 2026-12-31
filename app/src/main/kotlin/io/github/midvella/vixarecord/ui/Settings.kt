@@ -12,6 +12,7 @@ import io.github.midvella.vixarecord.BuildConfig
 import io.github.midvella.vixarecord.capture.Overlay
 import io.github.midvella.vixarecord.R
 import io.github.midvella.vixarecord.domain.*
+import io.github.midvella.vixarecord.storage.Accent
 import io.github.midvella.vixarecord.storage.Mode
 
 enum class Option(val id: Int) {
@@ -20,7 +21,7 @@ enum class Option(val id: Int) {
     SIZE(R.string.size), FPS(R.string.fps), CODEC(R.string.codec), BITRATE(R.string.bitrate),
     DIRECTION(R.string.direction), SOUND(R.string.sound), SAMPLE(R.string.sample), AAC(R.string.aac),
     DELAY(R.string.delay), LIMIT(R.string.timer), LOCK(R.string.lock), NAME(R.string.name),
-    LANGUAGE(R.string.language), THEME(R.string.theme), DYNAMIC(R.string.dynamic),
+    LANGUAGE(R.string.language), THEME(R.string.theme), ACCENT(R.string.accent), DYNAMIC(R.string.dynamic),
     SCALE(R.string.scale), FLOAT(R.string.float_nav), BACK(R.string.predictive), ABOUT(R.string.about)
 }
 
@@ -56,7 +57,15 @@ private fun Studio.format(key: Option, option: Any): String {
         Option.THEME -> getString(when (option) {
             Mode.DARK -> R.string.dark
             Mode.LIGHT -> R.string.light
+            Mode.BLACK -> R.string.black
             else -> R.string.system
+        })
+        Option.ACCENT -> getString(when (option as Accent) {
+            Accent.VIOLET -> R.string.violet
+            Accent.BLUE -> R.string.blue
+            Accent.GREEN -> R.string.green
+            Accent.ORANGE -> R.string.orange
+            Accent.PINK -> R.string.pink
         })
         Option.DIRECTION -> getString(when (option) {
             Direction.FOLLOW -> R.string.automatic
@@ -97,6 +106,7 @@ fun Studio.value(key: Option): String {
         Option.LOCK -> p.lockStop
         Option.NAME -> p.pattern
         Option.THEME -> look.mode
+        Option.ACCENT -> look.accent
         Option.LANGUAGE -> preferences.language(this)
         Option.DYNAMIC -> look.dynamic
         Option.FLOAT -> look.floating
@@ -145,6 +155,9 @@ fun Studio.setting(key: Option) {
         Option.LIMIT -> pick(Profile.limits, p.limitMinutes, R.string.timer_hint) { preferences.profile = p.copy(limitMinutes = it) }
         Option.NAME -> pick(Profile.patterns, p.pattern) { preferences.profile = p.copy(pattern = it) }
         Option.THEME -> pick(Mode.entries, look.mode) { preferences.look = look.copy(mode = it) }
+        Option.ACCENT -> pick(Accent.entries, look.accent, if (look.dynamic) R.string.accent_hint else null) {
+            preferences.look = look.copy(accent = it, dynamic = false)
+        }
         Option.LANGUAGE -> pick(listOf("", "tr", "en"), preferences.language(this)) {
             preferences.setLanguage(this, it)
             if (Build.VERSION.SDK_INT < 33) recreate()
@@ -264,7 +277,7 @@ fun Studio.settings() = stack().apply {
     group(R.string.audio, Option.SOUND, Option.SAMPLE, Option.AAC)
     group(R.string.behavior, Option.REPLAY, Option.RESERVE, Option.DELAY, Option.LIMIT, Option.LOCK, Option.NAME)
     group(R.string.tools, Option.BALL, Option.QUIET, Option.TOUCH, Option.TILE)
-    group(R.string.appearance, Option.LANGUAGE, Option.THEME, Option.DYNAMIC, Option.SCALE, Option.FLOAT, Option.BACK)
+    group(R.string.appearance, Option.LANGUAGE, Option.THEME, Option.ACCENT, Option.DYNAMIC, Option.SCALE, Option.FLOAT, Option.BACK)
     space(dp(16))
     val about = button(getString(R.string.about)) { about() }
     add(about)

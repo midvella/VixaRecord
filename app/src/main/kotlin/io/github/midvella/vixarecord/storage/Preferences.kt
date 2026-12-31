@@ -12,10 +12,19 @@ import io.github.midvella.vixarecord.domain.Profile
 import io.github.midvella.vixarecord.domain.Sound
 import java.util.Locale
 
-enum class Mode { SYSTEM, LIGHT, DARK }
+enum class Mode { SYSTEM, LIGHT, DARK, BLACK }
+/** Shades for light and dark backgrounds. */
+enum class Accent(val day: Int, val night: Int) {
+    VIOLET(0xFF6741CC.toInt(), 0xFFC0A8FF.toInt()),
+    BLUE(0xFF1D5FC4.toInt(), 0xFF9EC5FF.toInt()),
+    GREEN(0xFF1A6E45.toInt(), 0xFF8FDDB0.toInt()),
+    ORANGE(0xFF9C4500.toInt(), 0xFFFFB884.toInt()),
+    PINK(0xFFAD2469.toInt(), 0xFFFFA8CF.toInt())
+}
 enum class Order { NEWEST, LARGEST, LONGEST }
 data class Look(
     val mode: Mode = Mode.SYSTEM,
+    val accent: Accent = Accent.VIOLET,
     val dynamic: Boolean = false,
     val floating: Boolean = false,
     val predictive: Boolean = false,
@@ -91,12 +100,13 @@ class Preferences(context: Context) {
 
     var look: Look
         get() = Look(
-            read("mode", Mode.entries), file.getBoolean("dynamic", false),
+            read("mode", Mode.entries), read("accent", Accent.entries), file.getBoolean("dynamic", false),
             file.getBoolean("float", false), file.getBoolean("back", false),
             file.getInt("scale", 100).coerceIn(90, 110)
         )
         set(value) {
-            file.edit().putString("mode", value.mode.name).putBoolean("dynamic", value.dynamic)
+            file.edit().putString("mode", value.mode.name).putString("accent", value.accent.name)
+                .putBoolean("dynamic", value.dynamic)
                 .putBoolean("float", value.floating).putBoolean("back", value.predictive)
                 .putInt("scale", value.scale).apply()
         }

@@ -1,6 +1,5 @@
 package io.github.midvella.vixarecord.ui
 
-import android.graphics.Color
 import android.text.InputFilter
 import android.view.Gravity
 import android.widget.EditText
@@ -24,7 +23,7 @@ fun Studio.presetStrip() = HorizontalScrollView(this).apply {
         presets().forEach { item ->
             val chosen = current == item.profile
             val tint = if (chosen) colors.accent else colors.card
-            add(label(item.name, 14, if (chosen) Color.WHITE else colors.text, 600, Gravity.CENTER).apply {
+            add(label(item.name, 14, if (chosen) colors.onAccent else colors.text, 600, Gravity.CENTER).apply {
                 setPadding(dp(16), 0, dp(16), 0)
                 background = box(tint, 20)
                 isSelected = chosen
