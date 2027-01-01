@@ -1,17 +1,21 @@
 # VixaRecord changes
 
-## Unreleased
+## 1.1.2
+
+- Open one MP4 per recording once video arrives and publish it on stop. Rotating, resizing, pausing and resuming keep the same file. Rotation also preserves the replay buffer.
+- Keep the full recording duration when a static or background app stops sending frames.
+- Silence recording controls and keep only the latest recording result in the notification shade.
+- Tap or hold the floating control during a normal recording to open its menu. Holding it no longer stops the recording.
+
+## 1.1.1
 
 - Add an AMOLED black theme and five accent colors.
 - Make the selected profile readable in dark themes.
 - Drag the floating control from the screen edge without triggering the back gesture.
 - Hide the floating start button from the studio or by dragging it to ✕.
 - Open a menu from the floating control to start, pause, resume, stop, take a screenshot or hide it.
-
-## 1.1.1
-
 - Keep the floating control visible and remember its edge and height after a drag.
-- Let a single tap pause or resume a normal recording or save another instant replay.
+- Let a single tap save another instant replay.
 - Queue one more replay while a clip is being written and refresh the library after each save.
 
 ## 1.1.0

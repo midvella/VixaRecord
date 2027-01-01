@@ -1,0 +1,5 @@
+Normal kayıtta yüzen topa dokununca veya basılı tutunca menü açılır. Kaydı bitirmek için Durdur’u seçin.
+
+Ekranı döndürünce, pencere boyutu değişince veya kaydı duraklatıp sürdürünce kayıt tek MP4’te devam eder. Ekranı döndürmek anlık yakalama belleğini silmez. Görüntü sabitken veya seçilen uygulama arka plandayken videonun sonunun kesilmesi düzeltildi.
+
+Kayıt bildirimleri sessiz ve titreşimsiz. Kayıt bittiğinde yalnızca son bildirim kalır.

@@ -10,23 +10,30 @@ class SelectionTest {
     private val landscape = Frame(2400, 1080)
     private val defaults = Selection(Profile(), 120f, limited = false)
 
-    @Test fun shadeChangesDoNotRestartTheEncoder() {
-        for (frame in listOf(Frame(1080, 2290), Frame(1080, 600), phone, landscape)) {
-            assertFalse(needsNewSegment(phone, frame, phone, true))
+    @Test fun rotationAndShadeKeepOneOutputSize() {
+        val source = CaptureSize()
+        assertEquals(phone, source.lock(phone))
+        for (frame in listOf(Frame(1080, 2290), Frame(1080, 600), landscape, Frame(1800, 2050), phone)) {
+            source.resize(frame.width, frame.height)
+            assertEquals(phone, source.lock(frame))
         }
-        assertFalse(needsNewSegment(phone, Frame(1080, 2350), Frame(1080, 2350), true))
     }
 
-    @Test fun genuineRotationOrFoldChangesTheFile() {
-        assertTrue(needsNewSegment(phone, landscape, landscape, true))
-        val unfolded = Frame(1800, 2050)
-        assertTrue(needsNewSegment(phone, unfolded, unfolded, true))
-        assertFalse(needsNewSegment(landscape, landscape, phone, true))
+    @Test fun singleAppUsesLatestValidBoundsBeforeStart() {
+        val source = CaptureSize()
+        source.resize(1080, 2400)
+        source.resize(1100, 720)
+        source.resize(0, 0)
+        assertEquals(Frame(1100, 720), source.lock(phone))
+        source.resize(720, 1100)
+        assertEquals(Frame(1100, 720), source.lock(landscape))
     }
 
-    @Test fun appWindowsCanRotateIndependently() {
-        assertTrue(needsNewSegment(Frame(720, 1100), Frame(1100, 720), phone, false))
-        assertFalse(needsNewSegment(Frame(720, 1100), Frame(720, 1030), phone, false))
+    @Test fun rotationDuringCountdownUsesDisplayAtStartWithoutAppBounds() {
+        val source = CaptureSize()
+        source.resize(0, 1080)
+        assertEquals(landscape, source.lock(landscape))
+        assertEquals(landscape, source.lock(phone))
     }
 
     @Test fun thermalAndSoftwareProfilesReduceWork() {

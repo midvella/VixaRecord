@@ -39,16 +39,17 @@ class Selection(val profile: Profile, val refresh: Float, val limited: Boolean) 
     )
 }
 
-/** A transient change in insets or the notification shade must not split an MP4. */
-fun needsNewSegment(current: Frame, proposed: Frame, display: Frame, fullDisplay: Boolean): Boolean {
-    if (current == proposed) return false
-    if (fullDisplay && current == display) return false
-    val rotated = (current.width > current.height) != (proposed.width > proposed.height)
-    if (rotated) return true
-    // Allow a genuine change in display shape, e.g. unfolding a device. App-window
-    // resizes without a rotation are fitted to the original frame by the compositor.
-    if (display != proposed) return false
-    val delta = kotlin.math.abs(current.width.toDouble() * proposed.height /
-        (current.height.toDouble() * proposed.width) - 1.0)
-    return delta > 0.12
+/** Use the last valid app bounds during consent/countdown, then keep one encoder surface. */
+class CaptureSize {
+    private var frame: Frame? = null
+    private var locked = false
+
+    fun resize(width: Int, height: Int) {
+        if (!locked && width > 0 && height > 0) frame = Frame(width, height)
+    }
+
+    fun lock(display: Frame): Frame {
+        locked = true
+        return frame ?: display.also { frame = it }
+    }
 }

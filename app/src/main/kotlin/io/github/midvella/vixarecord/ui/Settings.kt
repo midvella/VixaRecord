@@ -147,7 +147,7 @@ fun Studio.setting(key: Option) {
             preferences.profile = p.copy(codec = it)
         }
         Option.BITRATE -> pick(Profile.bitrates, p.mbps, R.string.auto_hint) { preferences.profile = p.copy(mbps = it) }
-        Option.DIRECTION -> pick(Direction.entries, p.direction, R.string.size_hint) { preferences.profile = p.copy(direction = it) }
+        Option.DIRECTION -> pick(Direction.entries, p.direction, R.string.direction_hint) { preferences.profile = p.copy(direction = it) }
         Option.SOUND -> pick(Sound.entries, p.sound, R.string.sound_hint) { preferences.profile = p.copy(sound = it) }
         Option.SAMPLE -> pick(Profile.sampleOptions, p.sampleRate) { preferences.profile = p.copy(sampleRate = it) }
         Option.AAC -> pick(Profile.audioRates, p.audioKbps) { preferences.profile = p.copy(audioKbps = it) }

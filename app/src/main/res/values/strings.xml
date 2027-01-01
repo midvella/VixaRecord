@@ -23,7 +23,8 @@
     <string name="quick">Quick controls</string>
     <string name="all_settings">Customize</string>
     <string name="size">Resolution</string>
-    <string name="size_hint">Match the screen or cap the shorter side. In Auto, rotating starts a new clip to keep the whole image. Encoder limits may reduce output size.</string>
+    <string name="size_hint">Match the screen or cap the shorter side. Encoder limits may reduce output size.</string>
+    <string name="direction_hint">Auto keeps the starting orientation. Rotated content fits in the same video and may have black bars.</string>
     <string name="native_size">Screen size</string>
     <string name="fps">Frame rate</string>
     <string name="automatic">Auto</string>
@@ -113,7 +114,7 @@
     <string name="buffer_empty">Waiting for a video keyframe. Try again in a moment.</string>
     <string name="skip">Start now</string>
     <string name="replay_brief">Only saved moments go to disk. Stopping discards the buffer.</string>
-    <string name="replay_hint">Keep compressed video and audio in memory. Save from the studio, floating control or notification. Memory, keyframes and screen rotation can shorten the clip. Stopping clears unsaved footage.</string>
+    <string name="replay_hint">Keep compressed video and audio in memory. Save from the studio, floating control or notification. Memory limits and keyframes can shorten the clip. Stopping clears unsaved footage.</string>
     <string name="reserve">Keep free</string>
     <string name="reserve_hint">Leave at least 500 MB on the recording volume. Recording stops early to allow space for the file index. A replay that will not fit is kept in memory until it expires.</string>
     <string name="reserve_error">Storage reserve reached. No more video can be written.</string>
@@ -137,7 +138,8 @@
     <string name="editing">Editing</string>
     <string name="tools">Controls and privacy</string>
     <string name="ball">Floating control</string>
-    <string name="ball_hint">Drag to either edge. The control stays visible and remembers its position. Tap for pause, stop, screenshot and hide, or hold to stop a recording. In instant replay, tap to save and hold for the menu. Before recording, drag the start button to ✕ to hide it. Android may mask the control in full-screen recordings. Single-app capture excludes other windows.</string>
+    <string name="ball_hint">Drag the control to either edge. Tap or hold it during a recording to open the menu. Select Stop to finish. In instant replay, tap to save and hold for the menu. Before recording, drag the button to ✕ to hide it. Android may mask the control in full-screen recordings. Single-app capture excludes other windows.</string>
+    <string name="close_menu">Close menu</string>
     <string name="overlay_denied">Overlay unavailable. Use the notification or studio.</string>
     <string name="quiet">Do Not Disturb while recording</string>
     <string name="quiet_hint">Allow Do Not Disturb access, then turn this option on. Requests alarms-only mode during capture. Android controls visual interruptions and call exceptions.</string>

@@ -1,4 +1,4 @@
-VixaRecord saves local MP4 videos in Movies/VixaRecord on Android 10 and newer. It keeps the shape of your screen, including tablets and tall phones. In automatic orientation, rotating the display starts another clip to avoid cropping.
+VixaRecord saves local MP4 videos in Movies/VixaRecord on Android 10 and newer. It keeps the shape of your screen, including tablets and tall phones. Rotating the screen keeps the recording in one file. Black bars may appear around the image.
 
 • Keep up to 15 or 30 seconds of compressed replay in RAM. Memory and keyframes can shorten clips.
 • Save custom presets, enable constant frame rate, estimate size and reserve free space.

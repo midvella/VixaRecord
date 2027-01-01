@@ -3,7 +3,7 @@
 ## When a release goes public
 
 Pull requests, pushes to `main` and manual runs of the Android workflow run checks only.
-Pushing a stable version tag such as `v1.1.1` also signs and publishes the APK automatically.
+Pushing a stable version tag such as `v1.1.2` also signs and publishes the APK automatically.
 Treat a tag push as approval to release. GitHub may still wait for an environment reviewer if you configure one.
 
 | Job | Required checks | Output |
@@ -51,21 +51,23 @@ The repository must permit GitHub Actions and allow the publishing job to reques
 
 ```sh
 ./gradlew :app:test :app:lintDebug :app:lintRelease :app:assembleRelease
-GITHUB_REF_TYPE=tag GITHUB_REF_NAME=v1.1.1 python3 distribution/verify.py --ci
+GITHUB_REF_TYPE=tag GITHUB_REF_NAME=v1.1.2 python3 distribution/verify.py --ci
 ```
 
 When ready to publish, run the following on the reviewed commit.
 
 ```sh
-git tag -a v1.1.1 -m "VixaRecord 1.1.1"
-git push origin refs/tags/v1.1.1
+git tag -a v1.1.2 -m "VixaRecord 1.1.2"
+git push origin refs/tags/v1.1.2
 ```
 
-Check **Actions → VixaRecord Android** for results. A successful run publishes `VixaRecord-v1.1.1.apk` and `SHA256SUMS` on [GitHub Releases](https://github.com/midvella/VixaRecord/releases). Download both into the same directory and run `sha256sum -c SHA256SUMS` to check the APK.
+Check **Actions → VixaRecord Android** for results. A successful run publishes `VixaRecord-v1.1.2.apk` and `SHA256SUMS` on [GitHub Releases](https://github.com/midvella/VixaRecord/releases). Download both into the same directory and run `sha256sum -c SHA256SUMS` to check the APK.
 
 If setup fails, fix the secrets or permissions and rerun the failed jobs. If the upload fails, inspect any unpublished draft before retrying. The workflow does not overwrite a published release. Use a new version and tag for changes after publication.
 
 ## Checking a recording
+
+Start a recording in Auto orientation. Expand the notification shade, rotate repeatedly, pause, rotate again and resume. Check that one playable MP4 remains with the original dimensions and only one silent result notification. For single-app capture, leave the app in the background for ten seconds before stopping. Check that the MP4 duration matches the recording timer, excluding pauses.
 
 Record a test with CFR enabled at 24 fps and separate audio tracks. Include a pause and resume. With FFmpeg installed, run the following against the exported file.
 
@@ -79,7 +81,7 @@ The check examines every video timestamp, counts AAC tracks and compares track e
 
 The [F-Droid inclusion policy](https://f-droid.org/en/docs/Inclusion_Policy/#quality-control) generally expects six months of active public development. Exceptions include apps with demonstrable users, developers maintaining other apps on F-Droid and event-specific apps. For an early submission, link to any applicable evidence, such as public user feedback or issue reports. Describe how the recorder differs from similar apps, including instant replay and the independent audio tracks.
 
-The recipe in `distribution/fdroid` points to [VixaRecord](https://github.com/midvella/VixaRecord). Once the release tag is public, copy the YAML file to the `metadata` directory of a clean [fdroiddata](https://gitlab.com/fdroid/fdroiddata) checkout. Replace the first build's tag with the full commit hash from `git rev-parse v1.1.1^{commit}` for review. Run the following there with fdroidserver installed.
+The recipe in `distribution/fdroid` points to [VixaRecord](https://github.com/midvella/VixaRecord). Once the release tag is public, copy the YAML file to the `metadata` directory of a clean [fdroiddata](https://gitlab.com/fdroid/fdroiddata) checkout. Replace the first build's tag with the full commit hash from `git rev-parse v1.1.2^{commit}` for review. Run the following there with fdroidserver installed.
 
 ```sh
 fdroid readmeta

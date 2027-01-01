@@ -100,6 +100,7 @@ class CaptureService : Service() {
             types = types or ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE
         val initial = Status(Phase.PREPARING, replaySeconds = controls.replaySeconds)
         startForeground(Alerts.ACTIVE, alerts.controls(initial), types)
+        alerts.clearResult()
         running = true
         Live.set(this, initial)
         if (profile.lockStop) {
@@ -168,13 +169,20 @@ private class Alerts(private val app: Context) {
     private val flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
 
     init {
-        manager.createNotificationChannel(NotificationChannel("capture",
-            app.getString(R.string.studio), NotificationManager.IMPORTANCE_LOW))
-        manager.createNotificationChannel(NotificationChannel("clips",
-            app.getString(R.string.library), NotificationManager.IMPORTANCE_DEFAULT))
+        // Android keeps the sound settings of existing channel IDs across app upgrades.
+        fun quietChannel(id: String, label: Int) =
+            NotificationChannel(id, app.getString(label), NotificationManager.IMPORTANCE_LOW).apply {
+                setSound(null, null)
+                enableVibration(false)
+                setShowBadge(false)
+            }
+        manager.createNotificationChannels(listOf(
+            quietChannel(CAPTURE, R.string.studio), quietChannel(CLIPS, R.string.library)
+        ))
     }
 
     private fun base(channel: String) = Notification.Builder(app, channel)
+        .setOnlyAlertOnce(true)
         .setSmallIcon(R.drawable.symbol).setColor(0xff7456c8.toInt())
         .setContentIntent(activity(Intent(app, Studio::class.java), 0))
 
@@ -196,7 +204,7 @@ private class Alerts(private val app: Context) {
             Phase.SAVING -> R.string.saving
             else -> R.string.preparing
         })
-        val note = base("capture").setOnlyAlertOnce(true).setOngoing(true)
+        val note = base(CAPTURE).setOngoing(true)
             .setContentTitle(if (state.phase == Phase.COUNTDOWN) "$text · ${state.seconds}" else text)
         if (Build.VERSION.SDK_INT >= 31)
             note.setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE)
@@ -217,23 +225,30 @@ private class Alerts(private val app: Context) {
     }
 
     fun update(state: Status) = manager.notify(ACTIVE, controls(state))
+    fun clearResult() = manager.cancel(RESULT)
+
     fun failure(message: Int) {
         val text = app.getString(message)
-        manager.notify(2, base("clips").setContentTitle(text)
+        manager.notify(RESULT, base(CLIPS).setContentTitle(text)
             .setStyle(Notification.BigTextStyle().bigText(text)).setAutoCancel(true).build())
     }
     fun saved(uri: Uri) {
         val id = uri.hashCode()
         val delete = Intent(app, Studio::class.java).setAction(Studio.DELETE).setData(uri)
-        val note = base("clips").setContentTitle(app.getString(R.string.saved))
+        val note = base(CLIPS).setContentTitle(app.getString(R.string.saved))
             .setContentText("Movies/VixaRecord").setAutoCancel(true)
             .setContentIntent(activity(Clips.play(uri), id))
             .addAction(action(R.string.share, activity(Clips.share(listOf(uri)), id)))
             .addAction(action(R.string.delete, activity(delete, id)))
-        manager.notify(id, note.build())
+        manager.notify(RESULT, note.build())
     }
 
-    companion object { const val ACTIVE = 1 }
+    companion object {
+        const val ACTIVE = 1
+        private const val RESULT = 2
+        private const val CAPTURE = "capture_silent"
+        private const val CLIPS = "clips_silent"
+    }
 }
 
 fun duration(seconds: Long) = "%02d:%02d:%02d".format(java.util.Locale.ROOT,

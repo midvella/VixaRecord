@@ -1,0 +1,5 @@
+Tap or hold the floating control during a normal recording to open its menu. Choose Stop to finish.
+
+Recordings stay in one MP4 when you rotate, resize a window or pause and resume. Rotation preserves the replay buffer. Fixed a bug that cut off the end of a video when the screen stayed still or the selected app moved to the background.
+
+Recording notifications are silent, with no vibration. Only the latest result stays in the notification shade.

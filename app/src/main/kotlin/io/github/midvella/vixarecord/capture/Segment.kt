@@ -1,23 +1,19 @@
 package io.github.midvella.vixarecord.capture
 
-import android.content.Context
 import android.media.MediaCodec
 import android.media.MediaFormat
 import android.media.MediaMuxer
 import android.media.projection.MediaProjection
-import android.net.Uri
 import android.os.Bundle
 import android.os.SystemClock
 import android.util.Log
 import io.github.midvella.vixarecord.domain.*
-import io.github.midvella.vixarecord.storage.Clips
 import java.nio.ByteBuffer
 
 private fun microseconds() = System.nanoTime() / 1000
 
-/** One fixed-size MP4. Projection and virtual display live across segment boundaries. */
-class Segment(private val context: Context, controls: Controls, private val muted: () -> Unit) {
-    private val clips = Clips(context)
+/** Encoder and sample queues. Only the session can create or publish a recording. */
+class Segment(controls: Controls, private val openFile: () -> MediaMuxer, private val muted: () -> Unit) {
     private var picture: Picture? = null
     private val space = RecordingSpace(controls.reserveMb)
     private val replay = controls.replaySeconds.takeIf { it > 0 }?.let {
@@ -31,7 +27,6 @@ class Segment(private val context: Context, controls: Controls, private val mute
     val surface get() = fixed?.surface ?: checkNotNull(picture).surface
     val encoding get() = picture?.encoding
     private val tracks = mutableListOf<Track>()
-    private var location: Uri? = null
     private var file: MediaMuxer? = null
     private var started = false
     var wroteVideo = false
@@ -65,14 +60,7 @@ class Segment(private val context: Context, controls: Controls, private val mute
             }
             outputCadence = Cadence(image.encoding.fps)
         }
-        if (replay == null) during(Problem.OPEN_FILE) {
-            space.check()
-            val uri = clips.create(profile.pattern)
-            location = uri
-            checkNotNull(context.contentResolver.openFileDescriptor(uri, "rw")).use {
-                file = MediaMuxer(it.fileDescriptor, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
-            }
-        }
+        if (replay == null) space.check()
         profile.sound.inputs.forEach { sound ->
             try {
                 val audio = Audio.open(profile, projection, sound)
@@ -159,6 +147,8 @@ class Segment(private val context: Context, controls: Controls, private val mute
         if (started || !tracks.first().ready) return
         if (!force && tracks.any { !it.ready && !it.failed }) return
         tracks.filter { !it.ready }.forEach { disable(it) }
+        // No MediaStore row at all during countdown, codec fallback or a frameless start.
+        if (replay == null) file = during(Problem.OPEN_FILE) { openFile() }
         during(Problem.WRITE) {
             tracks.filter { it.ready }.forEachIndexed { index, track ->
                 track.index = if (replay != null) index else checkNotNull(file).addTrack(checkNotNull(track.format))
@@ -247,8 +237,7 @@ class Segment(private val context: Context, controls: Controls, private val mute
         if (track.video) wroteVideo = true
     }
 
-    private fun flush() {
-        val until = time.elapsed(microseconds())
+    private fun flush(until: Long) {
         runCatching { picture!!.encoder.signalEndOfInputStream() }
         val end = SystemClock.elapsedRealtime() + 2000
         val pending = tracks.filter { !it.video && !it.done }.toMutableList()
@@ -272,34 +261,43 @@ class Segment(private val context: Context, controls: Controls, private val mute
         }
     }
 
-    fun finish(): Uri? {
-        val uri = location
-        var finalized = false
+    // A failed first encoder can still have samples queued. Never publish them on retry.
+    fun discardStartup() {
+        check(file == null && !wroteVideo)
+        release()
+    }
+
+    private fun release() {
+        runCatching { file?.release() }
+        runCatching { fixed?.close() }
+        runCatching { picture?.close() }
+        tracks.filterNot { it.failed }.forEach { runCatching { it.audio?.close() } }
+    }
+
+    fun finish() {
         try {
-            if (!::time.isInitialized || uri == null) return null
+            if (!::time.isInitialized || replay != null) return
+            if (file != null && !started) throw CaptureFailure(Problem.WRITE)
             // Some codecs reject EOS after Android revokes the projection. Already
             // written frames still need their MP4 index, even when draining fails.
-            val drainError = try { flush(); null } catch (e: Exception) {
+            val until = time.elapsed(microseconds())
+            val drainError = try { flush(until); null } catch (e: Exception) {
                 Log.w("VixaRecord", "Could not drain the final samples", e)
                 e
             }
             startFile(force = true)
             if (!wroteVideo) throw CaptureFailure(drainError?.problemOr(Problem.NO_FRAMES) ?: Problem.NO_FRAMES)
-            val stopFailure = runCatching { file!!.stop() }.exceptionOrNull()
-            runCatching { file!!.release() }
-            file = null
-            if (stopFailure is Exception && !clips.hasVideoSample(uri)) {
-                throw CaptureFailure(stopFailure.problemOr(Problem.FINALIZE), stopFailure)
+            // A static or hidden app can stop submitting frames. Set the last frame's
+            // duration in the MP4 without encoding duplicates or including paused time.
+            val video = tracks.first()
+            if (outputCadence == null && drainError == null && until > video.previous) {
+                video.info.set(0, 0, until, MediaCodec.BUFFER_FLAG_END_OF_STREAM)
+                runCatching { file!!.writeSampleData(video.index, ByteBuffer.allocateDirect(1), video.info) }
+                    .onFailure { Log.w("VixaRecord", "Could not set final frame duration", it) }
             }
-            finalized = true
-            during(Problem.PUBLISH) { clips.publish(uri) }
-            return uri
+            during(Problem.FINALIZE) { file!!.stop() }
         } finally {
-            runCatching { file?.release() }
-            runCatching { fixed?.close() }
-            runCatching { picture?.close() }
-            tracks.filterNot { it.failed }.forEach { runCatching { it.audio?.close() } }
-            if (uri != null && !finalized) clips.delete(uri)
+            release()
         }
     }
 }

@@ -1,4 +1,4 @@
-VixaRecord, Android 10 ve üzeri cihazlarda ekranı MP4 olarak Movies/VixaRecord klasörüne kaydeder. Uzun telefonlarda ve tabletlerde ekranın oranını korur. Otomatik yönde ekranı çevirince görüntüyü kırpmamak için yeni bir dosya başlatır.
+VixaRecord, Android 10 ve üzeri cihazlarda ekranı MP4 olarak Movies/VixaRecord klasörüne kaydeder. Uzun telefonlarda ve tabletlerde ekranın oranını korur. Ekranı çevirince kayıt tek dosyada devam eder. Görüntünün kenarlarında siyah boşluklar oluşabilir.
 
 • Son 15 veya 30 saniyeyi RAM’de tutun. Bellek ve ana kare sınırları klipleri kısaltabilir.
 • Profil kaydedin, sabit kare hızını açın, boyut tahminini görün ve boş alan ayırın.

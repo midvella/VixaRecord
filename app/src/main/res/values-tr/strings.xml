@@ -23,7 +23,8 @@
     <string name="quick">Hızlı ayarlar</string>
     <string name="all_settings">Özelleştir</string>
     <string name="size">Çözünürlük</string>
-    <string name="size_hint">Ekran boyutunu kullanın veya kısa kenarı sınırlayın. Otomatik yönde ekran dönünce görüntünün tamamını korumak için yeni dosya açılır. Kodlayıcı sınırları çözünürlüğü düşürebilir.</string>
+    <string name="size_hint">Ekran boyutunu kullanın veya kısa kenarı sınırlayın. Kodlayıcı sınırları çözünürlüğü düşürebilir.</string>
+    <string name="direction_hint">Otomatik, kaydın başladığı yönü korur. Ekranı çevirince görüntü aynı videoya sığdırılır ve kenarlarda siyah boşluklar oluşabilir.</string>
     <string name="native_size">Ekran boyutu</string>
     <string name="fps">Kare hızı</string>
     <string name="automatic">Otomatik</string>
@@ -56,7 +57,7 @@
     <string name="appearance">Görünüm</string>
     <string name="theme">Tema</string>
     <string name="dynamic">Sistem renkleri</string>
-    <string name="float_nav">Yüzen menü</string>
+    <string name="float_nav">Yüzen alt gezinme çubuğu</string>
     <string name="predictive">Geri kaydırırken stüdyoyu göster</string>
     <string name="language">Dil</string>
     <string name="system">Sistem</string>
@@ -113,7 +114,7 @@
     <string name="buffer_empty">Ana kare bekleniyor. Biraz sonra tekrar deneyin.</string>
     <string name="skip">Hemen başlat</string>
     <string name="replay_brief">Yalnızca seçtiğiniz anlar diske yazılır. Durdurunca tampon boşalır.</string>
-    <string name="replay_hint">Sıkıştırılmış görüntü ve ses RAM’de tutulur. Stüdyodan, bildirimden veya yüzen toptan kaydedin. Bellek sınırı, ana kareler ve ekranın dönmesi klibi kısaltabilir. Durdurunca kaydedilmeyen görüntü silinir.</string>
+    <string name="replay_hint">Sıkıştırılmış görüntü ve ses RAM’de tutulur. Stüdyodan, bildirimden veya yüzen toptan kaydedin. Bellek sınırı ve ana kareler klibi kısaltabilir. Durdurunca kaydedilmeyen görüntü silinir.</string>
     <string name="reserve">Boş bırakılacak alan</string>
     <string name="reserve_hint">Kayıt yapılan birimde en az 500 MB bırakılır. Dosya dizini için kayıt biraz erken durur. Sığmayan anlık kayıt süre dolana kadar bellekte kalır.</string>
     <string name="reserve_error">Boş alan sınırına ulaşıldı. Daha fazla görüntü yazılamıyor.</string>
@@ -137,7 +138,8 @@
     <string name="editing">Kurgu</string>
     <string name="tools">Kontroller ve gizlilik</string>
     <string name="ball">Yüzen kontrol topu</string>
-    <string name="ball_hint">Sürükleyip bırakın. Top en yakın kenarda görünür kalır ve konumunu hatırlar. Duraklatma, durdurma, ekran görüntüsü ve gizleme menüsü için dokunun; kaydı durdurmak için basılı tutun. Anlık yakalamada dokununca son anlar kaydedilir, basılı tutunca menü açılır. Kayıttan önce gizlemek için topu ✕ işaretine sürükleyin. Android tam ekran kaydında topun yerini karartabilir. Diğer pencereleri dışarıda tutmak için tek uygulama seçin.</string>
+    <string name="ball_hint">Topu sürükleyip ekranın istediğiniz kenarına bırakın. Normal kayıtta menüyü açmak için topa dokunun veya basılı tutun. Kaydı bitirmek için Durdur’u seçin. Anlık yakalamada dokununca son anlar kaydedilir, basılı tutunca menü açılır. Kayıttan önce gizlemek için topu ✕ işaretine sürükleyin. Android tam ekran kaydında topun yerini karartabilir. Diğer pencereleri dışarıda tutmak için tek uygulama seçin.</string>
+    <string name="close_menu">Menüyü kapat</string>
     <string name="overlay_denied">Üstte gösterilemiyor. Bildirimi veya stüdyoyu kullanın.</string>
     <string name="quiet">Kayıt sırasında Rahatsız Etme</string>
     <string name="quiet_hint">Rahatsız Etme erişimini verip bu seçeneği açın. Kayıtta yalnızca alarmlara izin veren mod istenir. Görsel bildirimleri ve arama istisnalarını Android yönetir.</string>

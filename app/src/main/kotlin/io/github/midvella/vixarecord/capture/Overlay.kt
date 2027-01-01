@@ -9,6 +9,7 @@ import android.graphics.PixelFormat
 import android.graphics.Rect
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
+import android.util.Log
 import android.view.*
 import android.view.WindowManager.LayoutParams
 import android.widget.*
@@ -51,7 +52,7 @@ class Overlay(private val app: Context, private val opacity: Int) {
     private var number: TextView? = null
     private var bubble: TextView? = null
     private var target: TextView? = null
-    private var menu: View? = null
+    private var collapseMenu: (() -> Unit)? = null
     private var hidden = false
     private var reported = false
     private var state = Status()
@@ -83,8 +84,9 @@ class Overlay(private val app: Context, private val opacity: Int) {
         PixelFormat.TRANSLUCENT)
 
     private fun closeMenu() {
-        menu?.let { runCatching { wm.removeViewImmediate(it) } }
-        menu = null
+        val collapse = collapseMenu ?: return
+        collapseMenu = null
+        collapse()
     }
 
     private fun hide() {
@@ -96,20 +98,20 @@ class Overlay(private val app: Context, private val opacity: Int) {
 
     private fun screenshot() {
         // Keep our own secure window out of the picture.
-        val ball = bubble ?: return
-        ball.visibility = View.INVISIBLE
-        ball.postDelayed({ app.command(Command.SCREENSHOT) }, 150)
-        ball.postDelayed({ ball.visibility = View.VISIBLE }, 900)
+        val window = view ?: return
+        window.visibility = View.INVISIBLE
+        window.postDelayed({ app.command(Command.SCREENSHOT) }, 150)
+        window.postDelayed({ window.visibility = View.VISIBLE }, 900)
     }
 
-    /** Expand next to the ball, towards the middle of the screen. */
-    @SuppressLint("ClickableViewAccessibility", "RtlHardcoded")
-    private fun toggleMenu(ball: View, at: LayoutParams, travelX: Int, travelY: Int) {
-        if (menu != null) return closeMenu()
+    /** Expand the existing overlay in place, even when another app is in front. */
+    @SuppressLint("RtlHardcoded")
+    private fun openMenu(host: FrameLayout, at: LayoutParams, travelX: Int, travelY: Int) {
+        if (collapseMenu != null || !host.isAttachedToWindow) return
+        val ball = bubble ?: return
         val panel = LinearLayout(app).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(8), dp(8), dp(8), dp(8))
-            background = shape(0xf21b1828.toInt(), 24)
         }
         fun entry(title: String, action: () -> Unit) = panel.addView(TextView(app).face(title, 16f).apply {
             gravity = Gravity.CENTER_VERTICAL or Gravity.START
@@ -117,6 +119,7 @@ class Overlay(private val app: Context, private val opacity: Int) {
             setPadding(dp(16), 0, dp(16), 0)
             setOnClickListener { closeMenu(); action() }
         }, LinearLayout.LayoutParams(-1, dp(48)))
+        entry("✕  " + app.getString(R.string.close_menu)) {}
         if (state.phase == Phase.READY) entry(app.getString(R.string.start)) { start() }
         else {
             if (state.replaySeconds > 0)
@@ -127,23 +130,36 @@ class Overlay(private val app: Context, private val opacity: Int) {
             entry(app.getString(R.string.stop)) { app.command(Command.STOP) }
         }
         entry(app.getString(R.string.hide)) { hide() }
-        panel.setOnTouchListener { _, event ->
-            if (event.actionMasked == MotionEvent.ACTION_OUTSIDE) {
-                val spot = IntArray(2).also(ball::getLocationOnScreen)
-                // The ball toggles the menu itself.
-                if (!Rect(spot[0], spot[1], spot[0] + ball.width, spot[1] + ball.height)
-                        .contains(event.rawX.toInt(), event.rawY.toInt())) closeMenu()
-            }
-            false
+        val menu = ScrollView(app).apply {
+            background = shape(0xf21b1828.toInt(), 24)
+            addView(panel, -1, -2)
         }
-        panel.measure(0, 0)
-        val layout = params(-2, -2).apply {
+        val availableWidth = travelX + at.width
+        val availableHeight = travelY + at.height
+        fun atMost(px: Int) = View.MeasureSpec.makeMeasureSpec(px, View.MeasureSpec.AT_MOST)
+        menu.measure(atMost(availableWidth), atMost(availableHeight))
+        val expanded = params(menu.measuredWidth, menu.measuredHeight).apply {
             gravity = Gravity.TOP or Gravity.LEFT
             flags = flags or LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH
-            x = if (at.x > travelX / 2) at.x - panel.measuredWidth - dp(8) else at.x + at.width + dp(8)
-            y = at.y.coerceAtMost(travelY + at.height - panel.measuredHeight).coerceAtLeast(0)
+            val left = if (at.x > travelX / 2) at.x + at.width - menu.measuredWidth else at.x
+            x = left.coerceIn(0, availableWidth - menu.measuredWidth)
+            y = at.y.coerceAtMost(availableHeight - menu.measuredHeight)
         }
-        if (runCatching { wm.addView(panel, layout) }.isSuccess) menu = panel
+        collapseMenu = {
+            host.removeView(menu)
+            ball.visibility = View.VISIBLE
+            if (host.isAttachedToWindow) runCatching { wm.updateViewLayout(host, at) }
+                .onFailure { Log.w("VixaRecord", "Cannot restore floating control", it) }
+        }
+        try {
+            ball.visibility = View.INVISIBLE
+            host.addView(menu, -1, -1)
+            wm.updateViewLayout(host, expanded)
+        } catch (e: RuntimeException) {
+            Log.w("VixaRecord", "Cannot expand floating control", e)
+            closeMenu()
+            Toast.makeText(app, R.string.overlay_denied, Toast.LENGTH_LONG).show()
+        }
     }
 
     // Consent removes the launcher once it actually opens.
@@ -226,8 +242,8 @@ class Overlay(private val app: Context, private val opacity: Int) {
         fun move(x: Int, y: Int) {
             layout.x = x.coerceIn(0, travelX)
             layout.y = y.coerceIn(0, travelY)
-            val ball = bubble ?: return
-            if (ball.isAttachedToWindow) runCatching { wm.updateViewLayout(ball, layout) }
+            val window = view ?: return
+            if (window.isAttachedToWindow) runCatching { wm.updateViewLayout(window, layout) }
         }
         fun dock() {
             val margin = minOf(dp(4), travelX / 2)
@@ -250,31 +266,38 @@ class Overlay(private val app: Context, private val opacity: Int) {
             dock()
         }
         // The start button can be visible before a capture service exists.
-        val ball = object : TextView(app) {
+        val host = object : FrameLayout(app) {
             override fun onConfigurationChanged(newConfig: Configuration) {
                 super.onConfigurationChanged(newConfig)
                 resize()
             }
 
+            override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+                if (event.actionMasked == MotionEvent.ACTION_OUTSIDE) {
+                    closeMenu()
+                    return true
+                }
+                return super.dispatchTouchEvent(event)
+            }
+        }
+        val ball = object : TextView(app) {
             override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
                 super.onLayout(changed, left, top, right, bottom)
                 // Docked at an edge, the ball would otherwise lose its drags to the back gesture.
-                systemGestureExclusionRects = listOf(Rect(0, 0, width, height))
+                if (changed) systemGestureExclusionRects = listOf(Rect(0, 0, width, height))
             }
         }.face("", 17f)
+        host.addView(ball, size, size)
         bubble = ball
         ball.background = shape(0xff6741cc.toInt(), 32).apply { setStroke(dp(2), Color.WHITE) }
         ball.setOnClickListener {
             // A replay is worth saving without a detour through the menu.
-            if (state.replaySeconds > 0 && menu == null) app.command(Command.SAVE)
-            else toggleMenu(ball, layout, travelX, travelY)
+            if (state.replaySeconds > 0) app.command(Command.SAVE)
+            else openMenu(host, layout, travelX, travelY)
         }
         ball.setOnLongClickListener {
-            when {
-                state.phase == Phase.READY -> disarm()
-                state.replaySeconds > 0 -> toggleMenu(ball, layout, travelX, travelY)
-                else -> app.command(Command.STOP)
-            }
+            if (state.phase == Phase.READY) disarm()
+            else openMenu(host, layout, travelX, travelY)
             true
         }
         var x = 0f
@@ -292,7 +315,12 @@ class Overlay(private val app: Context, private val opacity: Int) {
             return dx * dx + dy * dy < targetSize * targetSize
         }
         val slop = ViewConfiguration.get(app).scaledTouchSlop
+        // Allow a little finger movement when opening the menu on a docked ball.
+        // Keep the stricter threshold for one-tap replay saves and the launcher.
+        val dragSlop = if (state.active && state.replaySeconds == 0) maxOf(slop, size / 4) else slop
         ball.setOnTouchListener { v, event ->
+            // A long press can expand this window before the finger lifts.
+            if (collapseMenu != null) return@setOnTouchListener false
             when (event.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
                     x = event.rawX
@@ -304,11 +332,10 @@ class Overlay(private val app: Context, private val opacity: Int) {
                 MotionEvent.ACTION_MOVE, MotionEvent.ACTION_UP -> {
                     val dx = event.rawX - x
                     val dy = event.rawY - y
-                    if (!dragging && dx * dx + dy * dy > slop * slop) {
+                    if (!dragging && dx * dx + dy * dy > dragSlop * dragSlop) {
                         dragging = true
                         v.cancelLongPress()
                         v.isPressed = false
-                        closeMenu()
                         if (state.phase == Phase.READY) showTarget(targetSize, targetX(), targetY())
                     }
                     if (dragging) {
@@ -338,11 +365,11 @@ class Overlay(private val app: Context, private val opacity: Int) {
             false
         }
         resize()
-        show(ball, layout)
+        show(host, layout)
     }
 
     fun close() {
-        closeMenu()
+        collapseMenu = null
         hideTarget()
         view?.let { runCatching { wm.removeViewImmediate(it) } }
         view = null
